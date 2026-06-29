@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 FIFA Dünya Kupası – Grup Aşaması Sonuçları</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0f1e;
+      --surface:  #111827;
+      --border:   #1e293b;
+      --gold:     #f5c342;
+      --silver:   #94a3b8;
+      --accent:   #3b82f6;
+      --green:    #22c55e;
+      --yellow:   #facc15;
+      --red:      #ef4444;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --rank-adv:   rgba(34,197,94,0.13);
+      --rank3ok:    rgba(250,204,21,0.10);
+      --rank3poss:  rgba(250,204,21,0.06);
+      --rank4:      rgba(239,68,68,0.07);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #0a0f1e 0%, #0f1f3d 60%, #0d1a35 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 36px 24px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 120% at 50% -10%, rgba(245,195,66,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(38px, 7vw, 72px);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: #fff;
+    }
+    h1 span { color: var(--gold); }
+    .header-sub {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      justify-content: center;
+      padding: 20px 24px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .ld-1  { background: var(--green); }
+    .ld-2  { background: var(--green); }
+    .ld-3y { background: var(--yellow); }
+    .ld-3n { background: rgba(250,204,21,0.4); }
+    .ld-4  { background: var(--red); opacity: .7; }
+
+    /* ── Grid ── */
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      max-width: 1300px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+    }
+
+    /* ── Group Card ── */
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .group-header {
+      background: linear-gradient(90deg, #1e293b 0%, #162032 100%);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .group-letter {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      padding: 7px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th:first-child { text-align: left; padding-left: 14px; }
+
+    tr.rank-1 { background: var(--rank-adv); }
+    tr.rank-2 { background: var(--rank-adv); }
+    tr.rank-3-adv { background: var(--rank3ok); }
+    tr.rank-3-poss { background: var(--rank3poss); }
+    tr.rank-4 { background: var(--rank4); }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: filter .15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { filter: brightness(1.12); }
+
+    td {
+      padding: 9px 10px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    td.team-cell {
+      text-align: left;
+      padding-left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-badge {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .rb-1 { background: var(--green);  color: #000; }
+    .rb-2 { background: var(--green);  color: #000; }
+    .rb-3y{ background: var(--yellow); color: #000; }
+    .rb-3p{ background: rgba(250,204,21,0.5); color: #000; }
+    .rb-4 { background: #374151;       color: var(--muted); }
+
+    .team-flag {
+      font-size: 18px;
+      line-height: 1;
+    }
+    .team-name { font-weight: 600; color: var(--text); }
+
+    .pts {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
+    td.w  { color: var(--green);  font-weight: 600; }
+    td.d  { color: var(--yellow); font-weight: 600; }
+    td.l  { color: var(--red);    font-weight: 600; }
+
+    /* ── En İyi 3.'ler ── */
+    .thirds-section {
+      max-width: 900px;
+      margin: 48px auto 0;
+      padding: 0 20px;
+    }
+    .thirds-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .thirds-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    .thirds-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .thirds-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .thirds-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .thirds-table thead th {
+      padding: 9px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #1e293b 0%, #162032 100%);
+    }
+    .thirds-table thead th:nth-child(3) { text-align: left; }
+    .thirds-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: filter .15s;
+    }
+    .thirds-table tbody tr:last-child { border-bottom: none; }
+    .thirds-table tbody tr:hover { filter: brightness(1.12); }
+    .thirds-table tbody tr.t-adv  { background: var(--rank3ok); }
+    .thirds-table tbody tr.t-poss { background: var(--rank3poss); }
+    .thirds-table tbody tr.t-out  { background: var(--rank4); }
+    .thirds-table td {
+      padding: 10px 12px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .thirds-table td.t-team {
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .t-rank-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      color: var(--muted);
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .t-rank-num.top8 { color: var(--yellow); }
+    .t-group-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      background: #1e293b;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      color: var(--gold);
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .sb-adv  { background: rgba(34,197,94,0.2);  color: var(--green); }
+    .sb-poss { background: rgba(250,204,21,0.2); color: var(--yellow); }
+    .sb-out  { background: rgba(239,68,68,0.15); color: var(--red); }
+
+    /* ── Footer note ── */
+    .footer-note {
+      text-align: center;
+      margin-top: 36px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.8;
+      padding: 0 20px;
+    }
+    .footer-note strong { color: var(--text); }
+
+    @media (max-width: 480px) {
+      .groups-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="header-eyebrow">FIFA</p>
+  <h1>2026 DÜNYA <span>KUPASI</span></h1>
+  <p class="header-sub">Grup Aşaması Nihai Puan Tablosu · 48 Takım · 12 Grup</p>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot ld-1"></span> 1. ve 2. – Doğrudan Eleme Turu</div>
+  <div class="legend-item"><span class="legend-dot ld-3y"></span> 3. (Çıkan) – En İyi 3. Olarak İlerledi</div>
+  <div class="legend-item"><span class="legend-dot ld-4"></span> 4. ve Elenен 3. – Elendi</div>
+</div>
+
+<div class="groups-grid" id="groups"></div>
+
+<!-- ── En İyi 3.'ler Sıralaması ── -->
+<section class="thirds-section">
+  <div class="thirds-header">
+    <span class="thirds-title">En İyi 3.'ler Sıralaması</span>
+    <span class="thirds-sub">12 gruptan en iyi 8 üçüncü takım eleme turuna geçer</span>
+  </div>
+  <div class="thirds-wrapper">
+    <table class="thirds-table" id="thirds-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Grup</th>
+          <th style="text-align:left">Takım</th>
+          <th>O</th>
+          <th>G</th>
+          <th>B</th>
+          <th>M</th>
+          <th>A</th>
+          <th>YA</th>
+          <th>AV</th>
+          <th>P</th>
+        </tr>
+      </thead>
+      <tbody id="thirds-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<p class="footer-note">
+  <strong>Not:</strong> 48 takımlı formatda her gruptan 1. ve 2. doğrudan eleme turuna geçer.<br>
+  En iyi performans gösteren 8 üçüncü takım da turuna devam eder.<br>
+  3. sıradaki takımların sıralaması puan, gol farkı ve atılan gol kriterlerine göre belirlenir.
+</p>
+
+<script>
+const flags = {
+  MEX:'🇲🇽', RSA:'🇿🇦', KOR:'🇰🇷', CZE:'🇨🇿',
+  SUI:'🇨🇭', CAN:'🇨🇦', BIH:'🇧🇦', QAT:'🇶🇦',
+  BRA:'🇧🇷', MAR:'🇲🇦', SCO:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', HTI:'🇭🇹',
+  USA:'🇺🇸', AUS:'🇦🇺', PAR:'🇵🇾', TUR:'🇹🇷',
+  GER:'🇩🇪', CIV:'🇨🇮', ECU:'🇪🇨', CUW:'🇨🇼',
+  NED:'🇳🇱', JPN:'🇯🇵', SWE:'🇸🇪', TUN:'🇹🇳',
+  BEL:'🇧🇪', EGY:'🇪🇬', IRN:'🇮🇷', NZL:'🇳🇿',
+  ESP:'🇪🇸', CPV:'🇨🇻', URU:'🇺🇾', KSA:'🇸🇦',
+  FRA:'🇫🇷', NOR:'🇳🇴', SEN:'🇸🇳', IRQ:'🇮🇶',
+  ARG:'🇦🇷', AUT:'🇦🇹', DZA:'🇩🇿', JOR:'🇯🇴',
+  COL:'🇨🇴', POR:'🇵🇹', COD:'🇨🇩', UZB:'🇺🇿',
+  ENG:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', CRO:'🇭🇷', GHA:'🇬🇭', PAN:'🇵🇦',
+};
+
+const names = {
+  MEX:'Meksika',   RSA:'Güney Afrika', KOR:'Güney Kore', CZE:'Çekya',
+  SUI:'İsviçre',  CAN:'Kanada',       BIH:'Bosna Hersek', QAT:'Katar',
+  BRA:'Brezilya', MAR:'Fas',          SCO:'İskoçya',    HTI:'Haiti',
+  USA:'ABD',       AUS:'Avustralya',   PAR:'Paraguay',   TUR:'Türkiye',
+  GER:'Almanya',  CIV:'Fildişi Sahili', ECU:'Ekvador',  CUW:'Curaçao',
+  NED:'Hollanda', JPN:'Japonya',      SWE:'İsveç',      TUN:'Tunus',
+  BEL:'Belçika',  EGY:'Mısır',        IRN:'İran',       NZL:'Yeni Zelanda',
+  ESP:'İspanya',  CPV:'Yeşilburun',   URU:'Uruguay',    KSA:'Suudi Arabistan',
+  FRA:'Fransa',   NOR:'Norveç',       SEN:'Senegal',    IRQ:'Irak',
+  ARG:'Arjantin', AUT:'Avusturya',    DZA:'Cezayir',    JOR:'Ürdün',
+  COL:'Kolombiya',POR:'Portekiz',     COD:'Kongo (DRC)', UZB:'Özbekistan',
+  ENG:'İngiltere',CRO:'Hırvatistan',  GHA:'Gana',       PAN:'Panama',
+};
+
+const standings = [
+  // A
+  {rank:1,abbr:'MEX',w:3,d:0,l:0,pts:9,group:'A'},
+  {rank:2,abbr:'RSA',w:1,d:1,l:1,pts:4,group:'A'},
+  {rank:3,abbr:'KOR',w:1,d:0,l:2,pts:3,group:'A'},
+  {rank:4,abbr:'CZE',w:0,d:1,l:2,pts:1,group:'A'},
+  // B
+  {rank:1,abbr:'SUI',w:2,d:1,l:0,pts:7,group:'B'},
+  {rank:2,abbr:'CAN',w:1,d:1,l:1,pts:4,group:'B'},
+  {rank:3,abbr:'BIH',w:1,d:1,l:1,pts:4,group:'B'},
+  {rank:4,abbr:'QAT',w:0,d:1,l:2,pts:1,group:'B'},
+  // C
+  {rank:1,abbr:'BRA',w:2,d:1,l:0,pts:7,group:'C'},
+  {rank:2,abbr:'MAR',w:2,d:1,l:0,pts:7,group:'C'},
+  {rank:3,abbr:'SCO',w:1,d:0,l:2,pts:3,group:'C'},
+  {rank:4,abbr:'HTI',w:0,d:0,l:3,pts:0,group:'C'},
+  // D
+  {rank:1,abbr:'USA',w:2,d:0,l:1,pts:6,group:'D'},
+  {rank:2,abbr:'AUS',w:1,d:1,l:1,pts:4,group:'D'},
+  {rank:3,abbr:'PAR',w:1,d:1,l:1,pts:4,group:'D'},
+  {rank:4,abbr:'TUR',w:1,d:0,l:2,pts:3,group:'D'},
+  // E
+  {rank:1,abbr:'GER',w:2,d:0,l:1,pts:6,group:'E'},
+  {rank:2,abbr:'CIV',w:2,d:0,l:1,pts:6,group:'E'},
+  {rank:3,abbr:'ECU',w:1,d:1,l:1,pts:4,group:'E'},
+  {rank:4,abbr:'CUW',w:0,d:1,l:2,pts:1,group:'E'},
+  // F
+  {rank:1,abbr:'NED',w:2,d:1,l:0,pts:7,group:'F'},
+  {rank:2,abbr:'JPN',w:1,d:2,l:0,pts:5,group:'F'},
+  {rank:3,abbr:'SWE',w:1,d:1,l:1,pts:4,group:'F'},
+  {rank:4,abbr:'TUN',w:0,d:0,l:3,pts:0,group:'F'},
+  // G
+  {rank:1,abbr:'BEL',w:1,d:2,l:0,pts:5,group:'G'},
+  {rank:2,abbr:'EGY',w:1,d:2,l:0,pts:5,group:'G'},
+  {rank:3,abbr:'IRN',w:0,d:3,l:0,pts:3,group:'G'},
+  {rank:4,abbr:'NZL',w:0,d:1,l:2,pts:1,group:'G'},
+  // H
+  {rank:1,abbr:'ESP',w:2,d:1,l:0,pts:7,group:'H'},
+  {rank:2,abbr:'CPV',w:0,d:3,l:0,pts:3,group:'H'},
+  {rank:3,abbr:'URU',w:0,d:2,l:1,pts:2,group:'H'},
+  {rank:4,abbr:'KSA',w:0,d:2,l:1,pts:2,group:'H'},
+  // I
+  {rank:1,abbr:'FRA',w:3,d:0,l:0,pts:9,group:'I'},
+  {rank:2,abbr:'NOR',w:2,d:0,l:1,pts:6,group:'I'},
+  {rank:3,abbr:'SEN',w:1,d:0,l:2,pts:3,group:'I'},
+  {rank:4,abbr:'IRQ',w:0,d:0,l:3,pts:0,group:'I'},
+  // J
+  {rank:1,abbr:'ARG',w:3,d:0,l:0,pts:9,group:'J'},
+  {rank:2,abbr:'AUT',w:1,d:1,l:1,pts:4,group:'J'},
+  {rank:3,abbr:'DZA',w:1,d:1,l:1,pts:4,group:'J'},
+  {rank:4,abbr:'JOR',w:0,d:0,l:3,pts:0,group:'J'},
+  // K
+  {rank:1,abbr:'COL',w:2,d:1,l:0,pts:7,group:'K'},
+  {rank:2,abbr:'POR',w:1,d:2,l:0,pts:5,group:'K'},
+  {rank:3,abbr:'COD',w:1,d:1,l:1,pts:4,group:'K'},
+  {rank:4,abbr:'UZB',w:0,d:0,l:3,pts:0,group:'K'},
+  // L
+  {rank:1,abbr:'ENG',w:2,d:1,l:0,pts:7,group:'L'},
+  {rank:2,abbr:'CRO',w:2,d:0,l:1,pts:6,group:'L'},
+  {rank:3,abbr:'GHA',w:1,d:1,l:1,pts:4,group:'L'},
+  {rank:4,abbr:'PAN',w:0,d:0,l:3,pts:0,group:'L'},
+];
+
+// Determine best third-place teams (top 8 by points)
+const thirds = standings.filter(t => t.rank === 3).sort((a,b) => b.pts - a.pts);
+// 4-point teams: BIH, PAR, ECU, SWE, DZA, COD, GHA (7 teams) → all advance
+// 3-point teams (KOR, SCO, IRN, SEN) → tiebreaker needed (mark as borderline)
+// 2-point: URU → out
+const advancedThirds = new Set(['COD','SWE','GHA','ECU','BIH','DZA','PAR','SEN']);
+const possibleThirds = new Set();
+
+function getRowClass(t) {
+  if (t.rank === 1) return 'rank-1';
+  if (t.rank === 2) return 'rank-2';
+  if (t.rank === 3) {
+    if (advancedThirds.has(t.abbr)) return 'rank-3-adv';
+    if (possibleThirds.has(t.abbr)) return 'rank-3-poss';
+    return 'rank-4';
+  }
+  return 'rank-4';
+}
+function getBadgeClass(t) {
+  if (t.rank === 1) return 'rb-1';
+  if (t.rank === 2) return 'rb-2';
+  if (t.rank === 3) {
+    if (advancedThirds.has(t.abbr)) return 'rb-3y';
+    if (possibleThirds.has(t.abbr)) return 'rb-3p';
+  }
+  return 'rb-4';
+}
+
+// Group by letter
+const groups = {};
+standings.forEach(t => {
+  if (!groups[t.group]) groups[t.group] = [];
+  groups[t.group].push(t);
+});
+
+const container = document.getElementById('groups');
+Object.keys(groups).sort().forEach(letter => {
+  const teams = groups[letter];
+  const card = document.createElement('div');
+  card.className = 'group-card';
+
+  let rows = teams.map(t => `
+    <tr class="${getRowClass(t)}">
+      <td class="team-cell">
+        <span class="rank-badge ${getBadgeClass(t)}">${t.rank}</span>
+        <span class="team-flag">${flags[t.abbr] || ''}</span>
+        <span class="team-name">${names[t.abbr] || t.abbr}</span>
+      </td>
+      <td>${t.w + t.d + t.l}</td>
+      <td class="w">${t.w}</td>
+      <td class="d">${t.d}</td>
+      <td class="l">${t.l}</td>
+      <td class="pts">${t.pts}</td>
+    </tr>
+  `).join('');
+
+  card.innerHTML = `
+    <div class="group-header">
+      <span class="group-letter">${letter}</span>
+      <span class="group-label">Grup</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Takım</th>
+          <th>O</th>
+          <th>G</th>
+          <th>B</th>
+          <th>M</th>
+          <th>P</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+  container.appendChild(card);
+});
+// ── En İyi 3.'ler Tablosu ──
+// Doğru sıralama: puan → gol farkı → atılan gol
+const thirdsRanked = [
+  {abbr:'COD', group:'K', w:1,d:1,l:1, gf:4, ga:3, gd:1,  pts:4},
+  {abbr:'SWE', group:'F', w:1,d:1,l:1, gf:7, ga:7, gd:0,  pts:4},
+  {abbr:'GHA', group:'L', w:1,d:1,l:1, gf:2, ga:2, gd:0,  pts:4},
+  {abbr:'ECU', group:'E', w:1,d:1,l:1, gf:2, ga:2, gd:0,  pts:4},
+  {abbr:'BIH', group:'B', w:1,d:1,l:1, gf:5, ga:6, gd:-1, pts:4},
+  {abbr:'DZA', group:'J', w:1,d:1,l:1, gf:5, ga:7, gd:-2, pts:4},
+  {abbr:'PAR', group:'D', w:1,d:1,l:1, gf:2, ga:4, gd:-2, pts:4},
+  {abbr:'SEN', group:'I', w:1,d:0,l:2, gf:8, ga:6, gd:2,  pts:3},
+  {abbr:'IRN', group:'G', w:0,d:3,l:0, gf:3, ga:3, gd:0,  pts:3},
+  {abbr:'KOR', group:'A', w:1,d:0,l:2, gf:2, ga:3, gd:-1, pts:3},
+  {abbr:'SCO', group:'C', w:1,d:0,l:2, gf:1, ga:4, gd:-3, pts:3},
+  {abbr:'URU', group:'H', w:0,d:2,l:1, gf:3, ga:4, gd:-1, pts:2},
+];
+
+const thirdsBody = document.getElementById('thirds-body');
+thirdsRanked.forEach((t, i) => {
+  const pos = i + 1;
+  const rowClass = pos <= 8 ? 't-adv' : 't-out';
+  const tr = document.createElement('tr');
+  tr.className = rowClass;
+  const gdStr = t.gd > 0 ? `+${t.gd}` : `${t.gd}`;
+  tr.innerHTML = `
+    <td><span class="t-rank-num ${pos <= 8 ? 'top8' : ''}">${pos}</span></td>
+    <td><span class="t-group-badge">${t.group}</span></td>
+    <td class="t-team">
+      <span class="team-flag">${flags[t.abbr] || ''}</span>
+      <span class="team-name">${names[t.abbr] || t.abbr}</span>
+    </td>
+    <td>3</td>
+    <td class="w">${t.w}</td>
+    <td class="d">${t.d}</td>
+    <td class="l">${t.l}</td>
+    <td>${t.gf}</td>
+    <td>${t.ga}</td>
+    <td style="color:${t.gd>0?'var(--green)':t.gd<0?'var(--red)':'var(--muted)'};font-weight:600">${gdStr}</td>
+    <td class="pts">${t.pts}</td>
+  `;
+  thirdsBody.appendChild(tr);
+});
+</script>
+</body>
+</html>
